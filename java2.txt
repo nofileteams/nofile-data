@@ -49,3 +49,43 @@ public class Main {
 		}
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import javax.swing.JFrame;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+
+public class KeyDetectSample {
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("キー検知テスト");
+        frame.setSize(400, 300);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        // キーリスナーの追加
+        frame.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                // 'g' キーが押されたか判定（大文字・小文字問わずGキー）
+                if (e.getKeyCode() == KeyEvent.VK_G) {
+                    System.out.println("gキーが押されました！");
+                }
+            }
+        });
+
+        frame.setVisible(true);
+    }
+}
