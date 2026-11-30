@@ -1,0 +1,118 @@
+import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
+import java.awt.Image;
+import javax.swing.ImageIcon;
+import java.awt.Color;
+import javax.swing.JPanel;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.awt.GraphicsDevice;
+import java.awt.GraphicsEnvironment;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+
+
+import javax.swing.JLabel;
+import javax.swing.SwingConstants;
+
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.io.IOException;
+
+public class Main {
+	static boolean isScreen;
+	public static void main(String[] args) {
+		JFrame frame = new JFrame();
+		isScreen = false;
+		
+		frame.setTitle("test");
+		
+		frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+		
+		
+		HttpClient client = HttpClient.newHttpClient();
+		HttpRequest request = HttpRequest.newBuilder()
+			.uri(URI.create("https://example.com"))
+			.build();
+		
+		try {
+			HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+			Thread.sleep(1000);
+			System.out.println(response.body());
+		} catch (IOException | InterruptedException e) {};
+		
+		
+		
+		
+		frame.addWindowListener(new WindowAdapter() {
+			public void windowClosing(WindowEvent e) {
+				System.exit(0);
+			}
+		});
+		frame.setSize(500, 350);
+		
+		JPanel panel = new JPanel();
+		panel.setBackground(Color.RED);
+		frame.setContentPane(panel);
+		
+		GraphicsDevice device = GraphicsEnvironment
+			.getLocalGraphicsEnvironment()
+			.getDefaultScreenDevice();
+		
+		frame.addKeyListener(new KeyAdapter() {
+			public void keyPressed(KeyEvent e) {
+				if (e.getKeyCode() == KeyEvent.VK_G) {
+					if (isScreen == false) {
+						isScreen = true;
+						frame.dispose();
+						device.setFullScreenWindow(frame);
+						frame.setVisible(true);
+					} else {
+						isScreen = false;
+						frame.dispose();
+						device.setFullScreenWindow(null);
+						frame.setVisible(true);
+					};
+				};
+				
+			}
+		});
+		
+		
+		
+		frame.setVisible(true);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
