@@ -1,0 +1,103 @@
+const api = "http://127.0.0.1:8000";
+
+async function test() {
+	const res = await fetch(`${api}/items`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({
+			key: "keys",
+			value: {
+				aaa: "dfsdfs"
+			}
+		}),
+	});
+	console.log(res);
+	
+	//const res2 = await fetch(`${api}/items/` + encodeURIComponent("aaa"), { method: "DELETE" });
+	//console.log(await res2.json());
+	
+};
+
+test();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+python---
+import json
+from pathlib import Path
+from typing import Any
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from pydantic import BaseModel
+from fastapi.middleware.cors import CORSMiddleware
+
+
+app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+
+FILE = Path(__file__).parent / "main.json"   # main.pyと同じ場所に保存
+
+def load() -> dict[str, Any]:
+    if not FILE.exists():
+        return {}
+    with open(FILE, encoding="utf-8") as f:
+        return json.load(f)
+
+def save(data: dict[str, Any]) -> None:
+    with open(FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+class Item(BaseModel):
+    key: str
+    value: Any = None
+
+@app.get("/")
+def index():
+    return FileResponse("index.html")
+
+@app.get("/items")
+def get_items():
+    return load()
+
+@app.post("/items")
+def add_item(item: Item):
+    data = load()
+    data[item.key] = item.value
+    save(data)
+    return data
+
+@app.delete("/items/{key:path}")
+def delete_item(key: str):
+    data = load()
+    if key not in data:
+        raise HTTPException(404, "not found")
+    del data[key]
+    save(data)
+    return data
+
+
+
+
