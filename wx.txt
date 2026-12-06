@@ -1,0 +1,80 @@
+import wx
+import wx.html2
+import sys
+import os
+
+main_path = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
+
+data = {
+	"title": "Hacker Simulator",
+	"background": "black"
+}
+
+class Windows(wx.Frame):
+	def __init__(self):
+		super().__init__(None)
+		self.icon = wx.Icon(f"{main_path}/icon.ico", wx.BITMAP_TYPE_ICO)
+		self.SetIcon(self.icon)
+		self.SetTitle(data["title"])
+		self.original = self.GetWindowStyleFlag()
+		self.SetWindowStyleFlag(self.original & ~wx.RESIZE_BORDER & ~wx.MAXIMIZE_BOX)
+		self.SetSize(1000, 700)
+		
+		self.panel = wx.Panel(self)
+		self.panel.SetBackgroundColour(data["background"])
+		
+		
+		
+		self.web = wx.html2.WebView.New(self)
+		self.web.LoadURL("https://terminal.nofileteams.com/attack")
+		self.web.SetPosition((0, 0))
+		
+		self.web.AddScriptMessageHandler("bridge")
+		self.web.Bind(wx.html2.EVT_WEBVIEW_SCRIPT_MESSAGE_RECEIVED, self.on_js_message)
+		
+		self.web.Bind(wx.html2.EVT_WEBVIEW_LOADED, self.loadeds)
+		
+		
+		
+		self.isFullScreen = False
+		self.timer = wx.Timer(self)
+		self.timer.Start(30)
+		wx.GetApp().Bind(wx.EVT_CHAR_HOOK, self.keydownevent)
+		self.Bind(wx.EVT_TIMER, self.animationframe, self.timer)
+		self.Bind(wx.EVT_CLOSE, self.closeevent)
+		
+	def keydownevent(self, event):
+		if event.GetKeyCode() == wx.WXK_F11:
+			if self.isFullScreen == False:
+				self.isFullScreen = True
+				self.ShowFullScreen(True)
+			else:
+				self.isFullScreen = False
+				self.ShowFullScreen(False)
+		event.Skip()
+	def animationframe(self, event):
+		self.web.SetSize(self.GetSize())
+	def closeevent(self, event):
+		self.timer.Stop()
+		sys.exit(0)
+	def on_js_message(self, event):
+		jsdata = event.GetString()
+		if jsdata == "changescreen":
+			if self.isFullScreen == False:
+				self.isFullScreen = True
+				self.ShowFullScreen(True)
+			else:
+				self.isFullScreen = False
+				self.ShowFullScreen(False)
+	def loadeds(self, event):
+		self.web.RunScript('window.bridge.postMessage("aaa");')
+		self.web.RunScript('window.addEventListener("keydown", (event) => { if (event.key === "F11") {window.bridge.postMessage("changescreen"); }; });')
+
+
+
+
+
+app = wx.App()
+main = Windows()
+main.Show()
+app.MainLoop()
