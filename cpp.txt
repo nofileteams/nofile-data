@@ -1,0 +1,46 @@
+using namespace std;                       // std:: を省略するため
+
+// 全クラス共通の親。test2, test3 を作っても同じ vector に入れられる
+struct Obj {
+    double x, y, w, h, r, trans;           // JSのnumberはdoubleにする
+    string sprite;                         // スプライト名
+    int layer;                             // 描画順(小さいほど先に処理)
+    bool destroy = false;                  // this.destroy = true 用。初期値はfalse
+    string event;                          // receivemessageで受け取る文字列
+
+    // コンストラクタ。x(x) は「メンバxに引数xを入れる」書き方
+    Obj(double x, double y, double w, double h, double r, double trans, string sprite, int layer)
+        : x(x), y(y), w(w), h(h), r(r), trans(trans), sprite(sprite), layer(layer) {}
+    virtual ~Obj() = default;              // 親ポインタ経由でdeleteしても子が正しく消える
+    virtual void update() {}               // 子クラスで上書きできる空の関数
+    virtual void draw() {}                 // 同上
+    virtual void receivemessage(const string& e) { event = e; }  // JSと同じ: eventに保存
+};
+
+struct test : Obj {                        // JSの class test。Objを継承
+    test(double x, double y, double w, double h, double r, double trans, string sprite, int layer)
+        : Obj(x, y, w, h, r, trans, sprite, layer) { anime(); }  // 親に渡して、最後にanime()呼び出し
+    void anime() { cout << "test message" << endl; }             // console.log相当
+    void update() override {}              // 親の関数を上書き(中身は空)
+    void draw() override {}                // 同上
+};
+
+vector<unique_ptr<Obj>> clone;             // JSの let clone = []。unique_ptrなので自動で解放される
+
+void loop() {
+    // destroyがtrueのものを削除(remove_if で後ろに寄せて erase で消す)
+    clone.erase(remove_if(clone.begin(), clone.end(), [](auto& c) { return c->destroy; }), clone.end());
+    // layer昇順に並べ替え。JSのsortは安定ソートなので stable_sort を使う
+    stable_sort(clone.begin(), clone.end(), [](auto& a, auto& b) { return a->layer < b->layer; });
+    // JSのforEach相当。indexで回すので、update中にpush_backしても壊れない
+    for (size_t i = 0, n = clone.size(); i < n; i++) {
+        auto* c = clone[i].get();          // 生ポインタを取り出す
+        c->update();                       // 更新
+        c->draw();                         // 描画
+    }
+}
+
+int main() {
+    clone.push_back(make_unique<test>(1, 2, 80, 80, 0, 0.5, "sprite name", 100));  // newの簡単版
+    loop();                                // JSと同じく呼ぶ
+}
