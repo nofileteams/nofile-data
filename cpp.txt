@@ -44,3 +44,37 @@ int main() {
     clone.push_back(make_unique<test>(1, 2, 80, 80, 0, 0.5, "sprite name", 100));  // newの簡単版
     loop();                                // JSと同じく呼ぶ
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include <iostream>
+#include <vector>
+#include <filesystem>
+namespace fs = std::filesystem;
+
+int main() {
+    std::vector<fs::path> files;
+    for (const auto& e : fs::directory_iterator("test2"))
+        if (e.is_regular_file()) files.push_back(e.path());
+    for (const auto& f : files) std::cout << f.filename().string() << "\n";
+}
